@@ -1,0 +1,11 @@
+{
+    "liveServer.settings.ignoreFiles": [
+        "**/*.db",
+        "**/*.sqlite",
+        "**/node_modules/**",
+        "**/.git/**"
+    ],
+    "liveServer.settings.fullReload": false,
+    "liveServer.settings.wait": 2000,
+    "liveServer.settings.port": 5501
+}

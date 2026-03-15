@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bellaria - Admin Dashboard</title>
+    <link href="css/bootstrap.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <style>
+        .admin-section {
+            padding: 50px 0;
+        }
+
+        .login-box {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 30px;
+            border: 1px solid #ddd;
+            background: #fff;
+        }
+
+        .dashboard-box {
+            display: none;
+        }
+
+        .table-responsive {
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .status-Pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-Delivered {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-wrapper">
+        <section class="page-title" style="background-image:url(images/background/34.jpg)">
+            <div class="auto-container">
+                <h1>Admin Dashboard</h1>
+            </div>
+        </section>
+
+        <section class="admin-section">
+            <div class="auto-container">
+
+                <!-- Login View -->
+                <div id="admin-login" class="login-box">
+                    <h3>Admin Login</h3>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label>Username/Email</label>
+                            <input type="text" id="admin-user" class="form-control" placeholder="User" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="admin-pass" class="form-control" placeholder="Password" required>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="theme-btn btn-style-one">Login</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Dashboard View -->
+                <div id="admin-dashboard" class="dashboard-box">
+                    <div class="row clearfix mb-4">
+                        <div class="col-md-6">
+                            <h3>User & Order Management</h3>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <button id="logout-btn" class="theme-btn btn-style-two">Logout</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>User Name</th>
+                                    <th>Email</th>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Delivery Status</th>
+                                    <th>Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-data-body">
+                                <!-- Data injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <script src="js/jquery.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>

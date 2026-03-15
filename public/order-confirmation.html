@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Bellaria - Order Confirmed</title>
+
+    <!-- Stylesheets -->
+    <link href="css/bootstrap.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/responsive.css" rel="stylesheet">
+
+    <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
+    <link rel="icon" href="images/favicon.png" type="image/x-icon">
+
+    <!-- Responsive -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <!--[if lt IE 9]><script src="https://cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv.js"></script><![endif]-->
+    <!--[if lt IE 9]><script src="js/respond.js"></script><![endif]-->
+
+    <style>
+        .confirmation-section {
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        .success-icon-box {
+            font-size: 80px;
+            color: #2ecc71;
+            margin-bottom: 30px;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .order-title {
+            font-size: 36px;
+            color: #222;
+            margin-bottom: 15px;
+            font-family: 'Lora', serif;
+        }
+
+        .order-text {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .order-summary-box {
+            background: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 500px;
+            margin: 0 auto 40px;
+            text-align: left;
+        }
+
+        .order-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .order-info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .value {
+            color: #845f62;
+            font-weight: bold;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Track Your Order Button - Styled to match track-order page */
+        .btn-track-order {
+            background: linear-gradient(135deg, #c4848a, #d9a4a8) !important;
+            border: none !important;
+            color: #fff !important;
+            padding: 14px 32px !important;
+            border-radius: 50px !important;
+            font-weight: 600 !important;
+            font-size: 14px !important;
+            letter-spacing: 0.5px !important;
+            text-transform: uppercase !important;
+            position: relative !important;
+            overflow: hidden !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 15px rgba(217, 164, 168, 0.4) !important;
+            margin-left: 10px;
+        }
+
+        .btn-track-order:hover {
+            background: linear-gradient(135deg, #d9a4a8, #c4848a) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 20px rgba(217, 164, 168, 0.5) !important;
+        }
+
+        .btn-track-order::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-track-order:hover::before {
+            left: 100%;
+        }
+
+        .btn-track-order:active {
+            transform: translateY(0) !important;
+            box-shadow: 0 2px 10px rgba(217, 164, 168, 0.4) !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-wrapper">
+
+        <!-- Preloader -->
+        <div class="preloader">
+            <div class="loader_overlay"></div>
+            <div class="loader_cogs">
+                <div class="loader_cogs__top">
+                    <div class="top_part"></div>
+                    <div class="top_part"></div>
+                    <div class="top_part"></div>
+                    <div class="top_hole"></div>
+                </div>
+                <div class="loader_cogs__left">
+                    <div class="left_part"></div>
+                    <div class="left_part"></div>
+                    <div class="left_part"></div>
+                    <div class="left_hole"></div>
+                </div>
+                <div class="loader_cogs__bottom">
+                    <div class="bottom_part"></div>
+                    <div class="bottom_part"></div>
+                    <div class="bottom_part"></div>
+                    <div class="bottom_hole"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header Placeholder -->
+        <div id="header-placeholder"></div>
+        <!--End Main Header -->
+
+        <!--Page Title-->
+        <section class="page-title" style="background-image:url(images/background/34.jpg)">
+            <div class="auto-container">
+                <h1>Order Confirmed</h1>
+                <ul class="page-breadcrumb">
+                    <li><a href="index.html">home</a></li>
+                    <li>Success</li>
+                </ul>
+            </div>
+        </section>
+        <!--End Page Title-->
+
+        <!--Confirmation Section-->
+        <section class="confirmation-section">
+            <div class="auto-container">
+                <div class="success-icon-box">
+                    <span class="fa fa-check-circle"></span>
+                </div>
+                <h2 class="order-title">Thank You For Your Order!</h2>
+                <p class="order-text">Your payment was successful and your order has been placed. We will start
+                    preparing your delicious items right away!</p>
+
+                <div class="order-summary-box">
+                    <div class="order-info-row">
+                        <span class="label">Order Number:</span>
+                        <span class="value" id="order-number">#Bell-8842</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="label">Total Amount:</span>
+                        <span class="value" id="order-amount">₹0.00</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="label">Estimated Delivery:</span>
+                        <span class="value">45 - 60 Mins</span>
+                    </div>
+                    <div class="order-info-row">
+                        <span class="label">Payment Method:</span>
+                        <span class="value">UPI</span>
+                    </div>
+                </div>
+
+                <div class="btn-box">
+                    <a href="shop.html" class="theme-btn">Continue Shopping</a>
+                    <a href="#" id="track-order-btn" class="theme-btn btn-track-order">Track Your Order</a>
+                </div>
+            </div>
+        </section>
+        <!--End Confirmation Section-->
+
+        <!-- Main Footer -->
+        <footer class="main-footer">
+            <div class="shape_wrapper shape_one">
+                <div class="shape_inner" style="background-image: url(images/background/35.jpg);">
+                    <div class="overlay"></div>
+                </div>
+            </div>
+
+            <!--Widgets Section-->
+            <div class="widgets-section">
+                <div class="auto-container">
+                    <div class="row">
+                        <!--Footer Column-->
+                        <div class="footer-column col-lg-4 col-md-12 col-sm-12">
+                            <div class="footer-widget social-widget">
+                                <div class="widget-title">
+                                    <h3>Follow Us</h3>
+                                    <!-- (SVG Omitted for brevity, kept same structure) -->
+                                    <div style="height: 50px;"></div>
+                                </div>
+                                <ul class="social-icon-one">
+                                    <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
+                                    <li><a href="#"><i class="fab fa-pinterest-p"></i></a></li>
+                                    <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                                    <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                                    <li><a href="#"><i class="fab fa-youtube"></i></a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!--Footer Column-->
+                        <div class="footer-column col-lg-4 col-md-12 col-sm-12">
+                            <div class="footer-widget logo-widget">
+                                <figure class="footer-logo"><img src="images/footer-logo.png" alt=""></figure>
+                            </div>
+                        </div>
+
+                        <!--Footer Column-->
+                        <div class="footer-column col-lg-4 col-md-12 col-sm-12">
+                            <div class="footer-widget newslatter-widget">
+                                <div class="widget-title">
+                                    <h3>Get Our Sweet News</h3>
+                                </div>
+                                <div class="newslatter-form">
+                                    <form method="post" action="#">
+                                        <div class="form-group">
+                                            <input type="email" name="email" class="email" value=""
+                                                placeholder="Your Email Address" required>
+                                            <button type="button" class="theme-btn"><span
+                                                    class="flaticon-note"></span></button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!--Footer Bottom-->
+            <div class="footer-bottom">
+                <div class="auto-container">
+                    <div class="copyright-text">
+                        <p>Bellaria - A Delicious Cakes and Bakery WordPress Theme</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- End Footer -->
+
+    </div><!-- End Page Wrapper -->
+
+    <script src="js/jquery.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/jquery.fancybox.js"></script>
+    <script src="js/include-components.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get amount from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const amount = urlParams.get('amount') || '0.00';
+            const orderId = urlParams.get('orderId') || ('BEL-' + Math.floor(100000 + Math.random() * 900000));
+
+            // Display amount
+            document.getElementById('order-amount').textContent = `₹${parseFloat(amount).toFixed(2)}`;
+
+            // Set Order ID for Display
+            document.getElementById('order-number').textContent = 'BEL-' + orderId;
+            
+            // Set Track Order Link
+            document.getElementById('track-order-btn').href = `track-order.html?id=${orderId}`;
+
+            // Clear Cart since order is successful
+            if (typeof Cart !== 'undefined') {
+                Cart.clearCart();
+            }
+        });
+    </script>
+</body>
+
+</html>

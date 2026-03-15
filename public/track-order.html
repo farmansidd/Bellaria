@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Bellaria - Track Order</title>
+
+    <!-- Stylesheets -->
+    <link href="css/bootstrap.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/responsive.css" rel="stylesheet">
+
+    <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
+    <link rel="icon" href="images/favicon.png" type="image/x-icon">
+
+    <!-- Responsive -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .tracking-section {
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        #error-msg {
+            color: red;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Demo CSS adapted for light theme */
+        .live-tracking-container {
+            --pink:       #d9a4a8;
+            --pink-dark:  #c4848a;
+            --pink-glow:  rgba(217,164,168,0.25);
+            --bg:         #ffffff;
+            --card:       #ffffff;
+            --card2:      #f9f9f9;
+            --text:       #333333;
+            --muted:      #777777;
+            --green:      #5db88a;
+            --border:     #eeeeee;
+            --shadow:     0 8px 30px rgba(0,0,0,0.05);
+
+            display: flex;
+            flex-direction: column;
+            height: 700px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            text-align: left;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            margin: 0 auto;
+        }
+        
+        .live-tracking-container * {
+            box-sizing: border-box;
+        }
+
+        /* Top Bar */
+        .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; z-index: 500; }
+        .topbar-logo { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; color: var(--pink); letter-spacing: 0.5px; }
+        .topbar-logo span { color: var(--text); font-weight: 400; }
+        .topbar-right { display: flex; align-items: center; gap: 16px; }
+        .order-badge { background: var(--card2); border: 1px solid var(--border); border-radius: 20px; padding: 5px 14px; font-size: 12px; color: var(--muted); }
+        .order-badge b { color: var(--pink); }
+        .live-pill { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--green); letter-spacing: 1px; text-transform: uppercase; }
+        .live-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: blink 1.3s ease-in-out infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+        /* Main Layout */
+        .main-tracking { display: grid; grid-template-columns: 1fr 360px; flex: 1; overflow: hidden; }
+
+        /* Map */
+        #map { width: 100%; height: 100%; z-index: 1; }
+        .rider-icon-wrap { width: 42px; height: 42px; background: var(--pink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 0 4px rgba(217,164,168,0.3), 0 4px 16px rgba(0,0,0,0.5); animation: riderGlow 2s ease-in-out infinite; }
+        @keyframes riderGlow { 0%,100%{ box-shadow: 0 0 0 4px rgba(217,164,168,0.3), 0 4px 16px rgba(0,0,0,0.5); } 50% { box-shadow: 0 0 0 10px rgba(217,164,168,0.1), 0 4px 20px rgba(0,0,0,0.6); } }
+        .store-icon-wrap { width: 36px; height: 36px; background: #fff; border: 2px solid var(--pink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .dest-icon-wrap { width: 36px; height: 36px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 0 0 5px rgba(93,184,138,0.2); }
+        
+        .leaflet-popup-content-wrapper { background: #fff !important; border: 1px solid var(--border) !important; border-radius: 10px !important; color: #333 !important; box-shadow: var(--shadow) !important; font-family: 'DM Sans', sans-serif !important; font-size: 13px !important; }
+        .leaflet-popup-tip { background: #fff !important; }
+        .leaflet-popup-close-button { color: var(--muted) !important; }
+        .leaflet-control-attribution { background: rgba(255,255,255,0.7) !important; color: var(--muted) !important; font-size: 10px !important; }
+        .leaflet-control-attribution a { color: var(--pink) !important; }
+
+        /* Sidebar */
+        .sidebar-tracking { background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; text-align: left;}
+        .sidebar-tracking::-webkit-scrollbar { width: 4px; }
+        .sidebar-tracking::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-tracking::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        .eta-block { padding: 28px 24px 20px; border-bottom: 1px solid var(--border); animation: fadeUp 0.5s ease both; }
+        .eta-top { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 6px; }
+        .eta-number { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 700; color: var(--pink); line-height: 1; letter-spacing: -2px; transition: all 0.5s; }
+        .eta-unit { font-size: 18px; color: var(--muted); margin-bottom: 12px; font-weight: 300; }
+        .eta-label { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+        .eta-address { display: flex; align-items: flex-start; gap: 10px; background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+        .eta-address-icon { font-size: 16px; flex-shrink:0; margin-top:1px; }
+        .eta-address b { color: var(--text); display: block; font-size: 12px; margin-bottom: 2px; }
+
+        .progress-wrap { padding: 18px 24px; border-bottom: 1px solid var(--border); }
+        .progress-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+        .progress-bar-bg { background: var(--card2); border-radius: 100px; height: 6px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--pink-dark), var(--pink)); border-radius: 100px; transition: width 1.5s cubic-bezier(0.4,0,0.2,1); box-shadow: 0 0 10px var(--pink-glow); width: 0%; }
+
+        .steps-block { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 0; }
+        .step { display: flex; gap: 14px; padding: 10px 0; opacity: 0.35; transition: opacity 0.4s, transform 0.4s; position: relative; }
+        .step.active { opacity: 1; transform: translateX(4px); }
+        .step.done { opacity: 0.65; }
+        .step-icon-col { display: flex; flex-direction: column; align-items: center; width: 36px; flex-shrink: 0; }
+        .step-circle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; background: var(--card2); border: 2px solid var(--border); transition: all 0.4s; flex-shrink: 0; }
+        .step.active .step-circle { background: var(--pink); border-color: var(--pink); box-shadow: 0 0 0 6px var(--pink-glow); animation: stepPulse 2s ease-in-out infinite; color: #fff;}
+        .step.done .step-circle { background: var(--card2); border-color: var(--pink-dark); color: var(--pink); }
+        @keyframes stepPulse { 0%,100%{ box-shadow: 0 0 0 4px var(--pink-glow); } 50% { box-shadow: 0 0 0 10px transparent; } }
+        .step-line { width: 2px; flex: 1; background: var(--border); margin: 4px 0; min-height: 20px; transition: background 0.4s; }
+        .step.done + .step .step-line, .step.done .step-line { background: var(--pink-dark); opacity: 0.4; }
+        .step-content { padding-top: 6px; }
+        .step-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .step.active .step-title { color: var(--pink); }
+        .step-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+        .step-time { font-size: 11px; color: var(--pink); margin-top: 3px; font-weight: 600; }
+
+        .rider-block { padding: 20px 24px; border-bottom: 1px solid var(--border); animation: fadeUp 0.6s 0.2s ease both; }
+        .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); font-weight: 600; margin-bottom: 14px; }
+        .rider-card { display: flex; align-items: center; gap: 14px; background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+        .rider-avatar { width: 48px; height: 48px; background: linear-gradient(135deg, var(--pink-dark), var(--pink)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; color: #fff; }
+        .rider-info { flex: 1; }
+        .rider-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .rider-sub { font-size: 12px; color: var(--muted); }
+        .rider-rating { font-size: 12px; color: var(--pink); display: flex; align-items: center; gap: 3px; margin-top: 3px; }
+        .rider-actions { display: flex; gap: 8px; }
+        .rider-btn { width: 38px; height: 38px; background: var(--card); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+        .rider-btn:hover { background: var(--pink); border-color: var(--pink); transform: scale(1.08); color: #fff;}
+
+        .order-block { padding: 20px 24px; animation: fadeUp 0.6s 0.3s ease both; }
+        .order-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .order-item:last-child { border: none; }
+        .order-item-left { display: flex; align-items: center; gap: 10px; }
+        .order-item-emoji { font-size: 20px; }
+        .order-item-name { font-size: 13px; font-weight: 500; }
+        .order-item-qty { font-size: 11px; color: var(--muted); }
+        .order-item-price { font-size: 14px; font-weight: 600; color: var(--pink); }
+        .order-item-image { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; margin-right: 10px; }
+        .order-total-block { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+        .order-total-label { font-size: 13px; color: var(--muted); }
+        .order-total-value { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--pink); }
+
+        .delivered-overlay { display: none; position: absolute; inset: 0; background: rgba(255,255,255,0.92); z-index: 1000; align-items: center; justify-content: center; flex-direction: column; gap: 20px; animation: fadeIn 0.5s ease; border-radius: 12px;}
+        .delivered-overlay.show { display: flex; }
+        .delivered-emoji { font-size: 72px; animation: bounceIn 0.6s ease; }
+        .delivered-title { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 700; color: var(--pink); text-align: center; }
+        .delivered-sub { font-size: 15px; color: var(--muted); text-align: center; }
+        .delivered-btn { margin-top: 10px; padding: 14px 40px; background: var(--pink); color: #fff; border: none; border-radius: 50px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s, transform 0.2s; }
+        .delivered-btn:hover { background: var(--pink-dark); transform: scale(1.04); }
+
+        @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        @keyframes bounceIn { 0%{transform:scale(0.3)} 60%{transform:scale(1.1)} 100%{transform:scale(1)} }
+
+        @media (max-width: 700px) {
+            .main-tracking { grid-template-columns: 1fr; grid-template-rows: 50vh 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-wrapper">
+        <!-- Header Placeholder -->
+        <div id="header-placeholder"></div>
+
+        <!--Page Title-->
+        <section class="page-title" style="background-image:url(images/background/34.jpg)">
+            <div class="auto-container">
+                <h1>Track Order</h1>
+                <ul class="page-breadcrumb">
+                    <li><a href="index.html">home</a></li>
+                    <li>Track Order</li>
+                </ul>
+            </div>
+        </section>
+
+        <!--Tracking Section-->
+        <section class="tracking-section">
+            <div class="auto-container">
+                <div id="error-msg" style="display: none;"></div>
+                
+                <div class="live-tracking-container" style="display: none;" id="live-tracking-widget">
+                    
+                    <div class="topbar">
+                        <div class="topbar-logo">Bellaria<span> Bakery</span></div>
+                        <div class="topbar-right">
+                          <div class="order-badge">Order <b id="ui-order-id">#BEL-0000</b></div>
+                          <div class="live-pill"><div class="live-dot"></div> Live</div>
+                        </div>
+                    </div>
+
+                    <div class="main-tracking">
+                        <!-- MAP -->
+                        <div style="position: relative;">
+                            <div id="map"></div>
+                            <!-- DELIVERED OVERLAY (Positioned absolutely over map/sidebar) -->
+                            <div class="delivered-overlay" id="delivered-overlay">
+                              <div class="delivered-emoji">🎉</div>
+                              <div class="delivered-title">Order Delivered!</div>
+                              <div class="delivered-sub" id="ui-delivered-sub">Enjoy your Bellaria treats! 🍰<br>Thank you for ordering with us.</div>
+                              <button class="delivered-btn" onclick="restartDemo()">Track Another Order</button>
+                            </div>
+                        </div>
+                      
+                        <!-- SIDEBAR -->
+                        <div class="sidebar-tracking">
+                      
+                          <!-- ETA -->
+                          <div class="eta-block">
+                            <div class="eta-top">
+                              <div class="eta-number" id="eta-num">18</div>
+                              <div class="eta-unit">mins</div>
+                            </div>
+                            <div class="eta-label">Estimated delivery time</div>
+                            <div class="eta-address">
+                              <div class="eta-address-icon">📍</div>
+                              <div>
+                                <b>Delivering to</b>
+                                <span id="ui-delivery-address">42, Rosewood Apartments, MG Road, Bengaluru — 560001</span>
+                              </div>
+                            </div>
+                          </div>
+                      
+                          <div class="progress-wrap">
+                            <div class="progress-label">Delivery Progress</div>
+                            <div class="progress-bar-bg">
+                              <div class="progress-bar-fill" id="progress-fill"></div>
+                            </div>
+                          </div>
+                      
+                          <div class="steps-block" id="steps-block">
+                            <div class="step" id="step-0">
+                              <div class="step-icon-col"><div class="step-circle">✓</div><div class="step-line"></div></div>
+                              <div class="step-content">
+                                <div class="step-title">Order Confirmed</div>
+                                <div class="step-desc">We received your order</div>
+                              </div>
+                            </div>
+                            <div class="step" id="step-1">
+                              <div class="step-icon-col"><div class="step-circle">🛠️</div><div class="step-line"></div></div>
+                              <div class="step-content">
+                                <div class="step-title">Getting Pack</div>
+                                <div class="step-desc">Your order is being prepared</div>
+                              </div>
+                            </div>
+                            <div class="step" id="step-2">
+                              <div class="step-icon-col"><div class="step-circle">🛵</div><div class="step-line"></div></div>
+                              <div class="step-content">
+                                <div class="step-title">Out for Delivery</div>
+                                <div class="step-desc">Your rider is on the way</div>
+                              </div>
+                            </div>
+                            <div class="step" id="step-3">
+                              <div class="step-icon-col"><div class="step-circle">🏠</div></div>
+                              <div class="step-content">
+                                <div class="step-title">Delivered</div>
+                                <div class="step-desc">Enjoy your Bellaria treats!</div>
+                              </div>
+                            </div>
+                          </div>
+                      
+                          <!-- RIDER -->
+                          <div class="rider-block">
+                            <div class="section-title">Your Delivery Partner</div>
+                            <div class="rider-card">
+                              <div class="rider-avatar">👨‍🍳</div>
+                              <div class="rider-info">
+                                <div class="rider-name">Arjun Sharma</div>
+                                <div class="rider-sub">Hero Splendor • KA 05 MN 2341</div>
+                                <div class="rider-rating">★ 4.9 &nbsp;·&nbsp; 1,284 deliveries</div>
+                              </div>
+                              <div class="rider-actions">
+                                <a class="rider-btn" title="Call">📞</a>
+                                <a class="rider-btn" title="Message">💬</a>
+                              </div>
+                            </div>
+                          </div>
+                      
+                          <!-- SUMMARY -->
+                          <div class="order-block">
+                            <div class="section-title">Order Summary</div>
+                            
+                                                            <div id="ui-order-items-list">
+                                                                <!-- Order items will be dynamically injected here -->
+                                                            </div>                            
+                            <div class="order-total-block">
+                              <div class="order-total-label">Total Paid</div>
+                              <div class="order-total-value" id="ui-total-amount">...</div>
+                            </div>
+                          </div>
+                      
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-box" style="margin-top: 30px;">
+                    <a href="shop.html" class="theme-btn">Back to Shop</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Footer Base -->
+        <footer class="main-footer">
+            <div class="footer-bottom">
+                <div class="auto-container">
+                    <div class="copyright-text">
+                        <p>Bellaria - A Delicious Cakes and Bakery WordPress Theme</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <script src="js/jquery.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/include-components.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('id');
+            const errorMsg = document.getElementById('error-msg');
+
+            if (!orderId) {
+                errorMsg.textContent = 'No Order ID provided in the URL.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            if (!token) {
+                errorMsg.innerHTML = 'You must be <a href="login.html">logged in</a> to track your order.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:3000/api/orders/${orderId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Order not found or you are not authorized to view it.');
+                }
+
+                const order = await response.json();
+                
+                // Show tracking UI
+                document.getElementById('live-tracking-widget').style.display = 'flex';
+                
+                // Set text fields
+                document.getElementById('ui-order-id').textContent = '#BEL-' + order.id;
+                document.getElementById('ui-total-amount').textContent = '₹' + parseFloat(order.total_amount).toFixed(2);
+                document.getElementById('ui-delivery-address').textContent = (order.billing_address_1 || '') + " " + (order.billing_city || '') + " " + (order.billing_postcode || '');
+                const customerName = order.user_name || order.billing_first_name || 'Customer';
+                document.getElementById('ui-delivered-sub').innerHTML = `Enjoy your Bellaria treats, ${customerName}! 🍰<br>Thank you for ordering with us.`;
+
+                // Populate order items
+                const orderItemsList = document.getElementById('ui-order-items-list');
+                orderItemsList.innerHTML = ''; // Clear existing (if any)
+                if (order.items && order.items.length > 0) {
+                    order.items.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.classList.add('order-item');
+                        const itemImage = item.item_data && item.item_data.image ? `<img src="${item.item_data.image}" alt="${item.name}" class="order-item-image">` : `<div class="order-item-emoji">📦</div>`;
+                        itemElement.innerHTML = `
+                            <div class="order-item-left">
+                                ${itemImage}
+                                <div>
+                                    <div class="order-item-name">${item.name}</div>
+                                    <div class="order-item-qty">×${item.quantity}</div>
+                                </div>
+                            </div>
+                            <div class="order-item-price">₹${parseFloat(item.price * item.quantity).toFixed(2)}</div>
+                        `;
+                        orderItemsList.appendChild(itemElement);
+                    });
+                } else {
+                    orderItemsList.innerHTML = '<div class="order-item">No items found for this order.</div>';
+                }
+
+                runTrackingDemo(order.status);
+
+            } catch (err) {
+                errorMsg.textContent = err.message;
+                errorMsg.style.display = 'block';
+            }
+        });
+
+        // ==========================================
+        //  TRACKING LOGIC (PORTED FROM DEMO.TXT)
+        // ==========================================
+        
+        let intervalId = null;
+        let map, storeIcon, destIcon, riderIcon, riderMarker, routeLine, traveledLine;
+        let currentStep = 0, subStep = 0, etaSeconds = 90;
+        let routePoints = [], totalSteps = 0;
+        
+        function runTrackingDemo(status) {
+            if (window.demoStarted) return;
+            window.demoStarted = true;
+
+            const STORE_LATLNG    = [12.9352, 77.6245];
+            const DEST_LATLNG     = [12.9716, 77.5946];
+            const TOTAL_DURATION  = 90;
+            const UPDATE_INTERVAL = 500;
+            
+            etaSeconds = TOTAL_DURATION;
+
+            routePoints = [
+              [12.9352, 77.6245], [12.9370, 77.6210], [12.9395, 77.6175],
+              [12.9430, 77.6130], [12.9470, 77.6090], [12.9510, 77.6055],
+              [12.9545, 77.6020], [12.9580, 77.5990], [12.9620, 77.5975],
+              [12.9660, 77.5963], [12.9695, 77.5951], [12.9716, 77.5946]
+            ];
+            totalSteps = routePoints.length - 1;
+
+            map = L.map('map', { center: [12.953, 77.610], zoom: 14, zoomControl: true, attributionControl: true });
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '© OpenStreetMap', maxZoom: 19
+            }).addTo(map);
+
+            function makeIcon(html, size=42) {
+              return L.divIcon({ html, iconSize: [size, size], iconAnchor: [size/2, size/2], className: '' });
+            }
+
+            storeIcon = makeIcon(`<div class="store-icon-wrap">🏪</div>`, 36);
+            destIcon  = makeIcon(`<div class="dest-icon-wrap">🏠</div>`, 36);
+            riderIcon = makeIcon(`<div class="rider-icon-wrap">🛵</div>`, 42);
+
+            L.marker(STORE_LATLNG, { icon: storeIcon }).addTo(map).bindPopup('<b>🏪 Bellaria Bakery</b><br>Downtown');
+            L.marker(DEST_LATLNG, { icon: destIcon }).addTo(map).bindPopup('<b>🏠 Your Location</b>');
+
+            riderMarker = L.marker(routePoints[0], { icon: riderIcon }).addTo(map);
+
+            routeLine = L.polyline(routePoints, { color: '#d9a4a8', weight: 4, opacity: 0.5, dashArray: '10, 8', lineJoin: 'round' }).addTo(map);
+            traveledLine = L.polyline([routePoints[0]], { color: '#d9a4a8', weight: 5, opacity: 0.9, lineJoin: 'round' }).addTo(map);
+            map.invalidateSize();
+            setTimeout(() => map.fitBounds(routeLine.getBounds(), { padding: [60, 60] }), 500);
+
+            // ADJUST PROGRESS BASED ON STATUS
+            if (status === 'Delivered') {
+                currentStep = totalSteps;
+                etaSeconds = 0;
+                activateStep(3);
+                showDelivered();
+            } else if (status === 'On the Way') {
+                activateStep(2);
+                currentStep = Math.floor(totalSteps * 0.2);
+                etaSeconds = TOTAL_DURATION * 0.8;
+                intervalId = setInterval(animateRider, UPDATE_INTERVAL);
+            } else if (status === 'Getting Pack' || status === 'Processing') {
+                activateStep(1);
+                etaSeconds = TOTAL_DURATION;
+                // No animation, rider waits at store
+            } else {
+                // Pending
+                activateStep(0);
+                etaSeconds = TOTAL_DURATION;
+                // No animation, rider waits at store
+            }
+            updateETA();
+        }
+
+        const subSteps = 20;
+        let traveledCoords = [];
+
+        function updateETA() {
+            const mins = Math.max(0, Math.ceil(etaSeconds / 60));
+            document.getElementById('eta-num').textContent = mins;
+            const pct = Math.min(100, ((90 - etaSeconds) / 90) * 100);
+            document.getElementById('progress-fill').style.width = pct + '%';
+        }
+
+        function lerp(a, b, t) { return [ a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t ]; }
+
+        function animateRider() {
+          if (currentStep >= totalSteps) {
+            clearInterval(intervalId);
+            setTimeout(showDelivered, 800);
+            return;
+          }
+
+          const from = routePoints[currentStep];
+          const to   = routePoints[currentStep + 1];
+          const t    = subStep / subSteps;
+          const pos  = lerp(from, to, t);
+
+          riderMarker.setLatLng(pos);
+          traveledCoords.push(pos);
+          traveledLine.setLatLngs(traveledCoords);
+          map.panTo(pos, { animate: true, duration: 0.5, easeLinearity: 0.5 });
+
+          subStep++;
+          if (subStep > subSteps) { subStep = 0; currentStep++; }
+
+          etaSeconds -= 0.5;
+          updateETA();
+
+          if (currentStep >= totalSteps - 1) activateStep(3);
+        }
+
+        function activateStep(idx) {
+          for (let i = 0; i < 4; i++) {
+            const el = document.getElementById('step-' + i);
+            el.classList.remove('active', 'done');
+            if (i < idx) el.classList.add('done');
+            if (i === idx) el.classList.add('active');
+          }
+        }
+
+        function showDelivered() {
+          if (routePoints.length > 0) {
+              const DEST = routePoints[routePoints.length - 1];
+              riderMarker.setLatLng(DEST);
+              traveledCoords.push(DEST);
+              traveledLine.setLatLngs(traveledCoords);
+          }
+          document.getElementById('progress-fill').style.width = '100%';
+          document.getElementById('eta-num').textContent = '0';
+          activateStep(3);
+          document.getElementById('step-3').classList.remove('active');
+          document.getElementById('step-3').classList.add('done', 'active');
+          setTimeout(() => {
+            document.getElementById('delivered-overlay').classList.add('show');
+          }, 600);
+        }
+
+        function restartDemo() {
+          currentStep = 0; subStep = 0; etaSeconds = 90;
+          traveledCoords = [routePoints[0]];
+          riderMarker.setLatLng(routePoints[0]);
+          traveledLine.setLatLngs([routePoints[0]]);
+          document.getElementById('progress-fill').style.width = '0%';
+          document.getElementById('delivered-overlay').classList.remove('show');
+          activateStep(2);
+          clearInterval(intervalId);
+          intervalId = setInterval(animateRider, 500);
+          updateETA();
+          map.fitBounds(routeLine.getBounds(), { padding: [60, 60] });
+        }
+    </script>
+</body>
+</html>
