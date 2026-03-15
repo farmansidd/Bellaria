@@ -1,3 +1,4 @@
+
 # Bellaria - E-commerce Web Application
 
 ## Quick Start
@@ -87,3 +88,8 @@ PORT=3000
 - Admin: /admin.html
 
 Enjoy shopping at Bellaria!
+
+**Note:** Existing GitHub README content has been replaced with this comprehensive version including start instructions.
+=======
+# Bellaria
+>>>>>>> 54d295ab3371bd92565f6a13bdc3ce51542fec38
